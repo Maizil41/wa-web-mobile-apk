@@ -21,7 +21,7 @@ class MainActivity : AppCompatActivity() {
     private lateinit var webView: WebView
     private lateinit var progressBar: ProgressBar
     private var filePathCallback: ValueCallback<Array<Uri>>? = null
-    private var isMobileLayoutEnabled = true
+    private var isMobileLayoutEnabled = false
 
     private val desktopUserAgent =
         "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/131.0.0.0 Safari/537.36"
@@ -78,9 +78,7 @@ class MainActivity : AppCompatActivity() {
             override fun onPageFinished(view: WebView?, url: String?) {
                 super.onPageFinished(view, url)
                 progressBar.visibility = View.GONE
-                if (isMobileLayoutEnabled) {
-                    injectMobileLayout()
-                }
+                applyViewportAndLayout()
             }
         }
 
@@ -180,8 +178,9 @@ class MainActivity : AppCompatActivity() {
         webView.evaluateJavascript(js, null)
     }
 
-    private fun injectMobileLayout() {
-        val js = """
+    private fun applyViewportAndLayout() {
+        val js = if (isMobileLayoutEnabled) {
+            """
             (function() {
                 let vp = document.querySelector('meta[name=viewport]');
                 if (!vp) {
@@ -189,18 +188,18 @@ class MainActivity : AppCompatActivity() {
                     vp.name = 'viewport';
                     document.head.appendChild(vp);
                 }
-                vp.content = 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no';
+                vp.content = 'width=device-width, initial-scale=1.0, minimum-scale=0.3, maximum-scale=5.0, user-scalable=yes';
+
+                const oldStyle = document.getElementById('wa-desktop-style');
+                if (oldStyle) oldStyle.remove();
 
                 if (document.getElementById('wa-mobile-style')) return;
                 const style = document.createElement('style');
                 style.id = 'wa-mobile-style';
                 style.innerHTML = `
-                    html, body, #app, .two {
-                        min-width: 100vw !important;
+                    html, body, #app {
                         max-width: 100vw !important;
-                        width: 100vw !important;
-                        height: 100vh !important;
-                        overflow-x: hidden !important;
+                        overflow-x: auto !important;
                         margin: 0 !important;
                         padding: 0 !important;
                     }
@@ -221,21 +220,12 @@ class MainActivity : AppCompatActivity() {
                     body.wa-mobile-chat-open #main {
                         display: flex !important;
                     }
-                    .landing-wrapper, .landing-window {
-                        min-width: 100vw !important;
-                        max-width: 100vw !important;
-                        padding: 12px !important;
+                    * {
                         box-sizing: border-box !important;
-                    }
-                    .landing-main {
-                        flex-direction: column !important;
-                        padding: 16px !important;
-                        gap: 16px !important;
                     }
                 `;
                 document.head.appendChild(style);
 
-                // Deteksi saat user klik salah satu chat -> buka mode chat penuh
                 document.addEventListener('click', function(e) {
                     const row = e.target.closest('#pane-side [role="listitem"], #pane-side [role="row"], #pane-side > div > div > div > div');
                     if (row && e.target.closest('#side')) {
@@ -247,7 +237,23 @@ class MainActivity : AppCompatActivity() {
                     }
                 }, true);
             })();
-        """.trimIndent()
+            """.trimIndent()
+        } else {
+            """
+            (function() {
+                const oldMobile = document.getElementById('wa-mobile-style');
+                if (oldMobile) oldMobile.remove();
+
+                let vp = document.querySelector('meta[name=viewport]');
+                if (!vp) {
+                    vp = document.createElement('meta');
+                    vp.name = 'viewport';
+                    document.head.appendChild(vp);
+                }
+                vp.content = 'width=1024, initial-scale=0.35, minimum-scale=0.25, maximum-scale=5.0, user-scalable=yes';
+            })();
+            """.trimIndent()
+        }
         webView.evaluateJavascript(js, null)
     }
 
