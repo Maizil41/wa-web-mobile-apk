@@ -1,0 +1,8 @@
+<resources>
+    <style name="Theme.WAWebMobile" parent="Theme.MaterialComponents.DayNight.NoActionBar">
+        <item name="colorPrimary">#008069</item>
+        <item name="colorPrimaryDark">#006E5A</item>
+        <item name="colorAccent">#25D366</item>
+        <item name="android:statusBarColor">#008069</item>
+    </style>
+</resources>
