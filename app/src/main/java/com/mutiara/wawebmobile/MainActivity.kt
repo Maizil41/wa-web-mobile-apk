@@ -14,7 +14,7 @@ import androidx.activity.OnBackPressedCallback
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.appcompat.app.AppCompatActivity
 import androidx.core.content.ContextCompat
-import com.google.android.material.floatingactionbutton.SmallFloatingActionButton
+import com.google.android.material.floatingactionbutton.FloatingActionButton
 
 class MainActivity : AppCompatActivity() {
 
@@ -43,7 +43,7 @@ class MainActivity : AppCompatActivity() {
 
         webView = findViewById(R.id.webView)
         progressBar = findViewById(R.id.progressBar)
-        val fabMenu: SmallFloatingActionButton = findViewById(R.id.fabMenu)
+        val fabMenu: FloatingActionButton = findViewById(R.id.fabMenu)
 
         val cookieManager = CookieManager.getInstance()
         cookieManager.setAcceptCookie(true)
